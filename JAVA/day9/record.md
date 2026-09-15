@@ -260,3 +260,278 @@ public class Main {
 [待学习] 其他常用 API 类
 [待巩固] 不同取整方法的区别和随机数范围计算
 ```
+
+### 12. `System` 类
+
+本次新增 `Api/SystemTest.java`，练习 `System` 类中的常用方法。
+
+`System` 类不能被实例化，常用成员也是通过类名直接调用：
+
+```java
+System.out.println("开始");
+System.exit(0);
+System.currentTimeMillis();
+```
+
+`System.exit(0)` 表示终止当前 Java 虚拟机：
+
+```java
+// System.exit(0);
+```
+
+当前代码中这行被注释掉了，所以程序会继续执行并输出“结束”。如果取消注释，程序运行到这里就结束，后面的代码不会再执行。
+
+`System.currentTimeMillis()` 返回当前时间距离 1970 年 1 月 1 日 00:00:00 的毫秒值：
+
+```java
+System.out.println(System.currentTimeMillis());
+```
+
+这类时间戳经常用来粗略统计程序运行耗时。例如当前代码中：
+
+```java
+long start = System.currentTimeMillis();
+for (int i = 0; i < 10000; i++) {
+    System.out.println(i);
+}
+long end = System.currentTimeMillis();
+System.out.println(end - start);
+```
+
+含义是：先记录开始时间，执行循环输出 `0` 到 `9999`，再记录结束时间，最后用 `end - start` 得到这一段代码大约运行了多少毫秒。
+
+本次运行时，`SystemTest` 的输出开头和结尾大致为：
+
+```text
+开始
+结束
+1789464381292
+56.74354329312532
+0
+1
+2
+3
+...
+9998
+9999
+77
+```
+
+最后的 `77` 是本次循环打印耗时，单位是毫秒。这个数字每次运行可能不同。
+
+### 13. `Object` 类和 `toString()`
+
+本次新增 `Object/Student.java` 和 `Object/ObjectTest.java`。
+
+`Object` 是 Java 类层次结构的根类。所有类都直接或间接继承 `Object`，所以普通类即使没有显式写 `extends Object`，也默认继承它。
+
+`ObjectTest` 中：
+
+```java
+Student s = new Student("并", 48);
+System.out.println(s);
+```
+
+直接打印对象时，`println(Object x)` 内部会调用对象的 `toString()` 方法。
+
+如果没有重写 `toString()`，默认格式通常类似：
+
+```text
+类名@哈希值
+```
+
+例如注释中记录的：
+
+```text
+Object.Student@48140564
+```
+
+当前 `Student` 已经重写了 `toString()`：
+
+```java
+@Override
+public String toString() {
+    return "Student{" +
+            "name='" + name + '\'' +
+            ", age=" + age +
+            '}';
+}
+```
+
+所以实际输出变成更容易阅读的对象内容：
+
+```text
+Student{name='并', age=48}
+```
+
+### 14. `equals()` 方法
+
+`Student` 中还重写了 `equals()`：
+
+```java
+@Override
+public boolean equals(Object o) {
+    if (o == null || getClass() != o.getClass()) return false;
+
+    Student student = (Student) o;
+    return age == student.age && Objects.equals(name, student.name);
+}
+```
+
+默认情况下，`Object` 的 `equals()` 比较的是两个引用是否指向同一个对象。
+
+重写后，可以按照对象内容比较两个 `Student` 是否相等。当前判断逻辑是：
+
+```text
+年龄相同，并且姓名相同 -> 两个 Student 相等
+```
+
+`Objects.equals(name, student.name)` 用来比较字符串内容，并且可以避免 `name` 为 `null` 时发生空指针异常。
+
+当前 `ObjectTest` 暂时还没有实际调用 `equals()`，只是已经在 `Student` 中写好了重写方法。
+
+### 15. `Arrays` 工具类
+
+本次新增 `Arrays/Brray.java`，练习 `java.util.Arrays` 工具类：
+
+```java
+import java.util.Arrays;
+```
+
+当前代码：
+
+```java
+int[] arr = {21, 56, 848, 2, 62, 32};
+Arrays.sort(arr);
+System.out.println(Arrays.toString(arr));
+```
+
+`Arrays.sort(arr)` 会对数组进行升序排序：
+
+```text
+排序前：[21, 56, 848, 2, 62, 32]
+排序后：[2, 21, 32, 56, 62, 848]
+```
+
+`Arrays.toString(arr)` 会把数组内容转换成字符串，方便直接打印数组中的元素。
+
+如果直接打印数组变量：
+
+```java
+System.out.println(arr);
+```
+
+通常得到的不是数组内容，而是类似数组地址信息的字符串。因此打印数组内容时，使用 `Arrays.toString(arr)` 更合适。
+
+本次运行结果：
+
+```text
+[2, 21, 32, 56, 62, 848]
+```
+
+### 16. 冒泡排序思想
+
+`Api/main.java` 中补充了冒泡排序的概念。
+
+冒泡排序是一种基础排序方式：对相邻的两个数据进行比较，把较大的数据放到后面。每一轮比较完成后，本轮最大的数会移动到当前范围的最后面。
+
+如果有 `n` 个数据：
+
+```text
+总共需要比较 n - 1 轮
+每完成一轮，下一轮少比较一个数据
+```
+
+例如数组长度为 6，则最多需要 5 轮比较。冒泡排序后续可以自己手写代码实现，本次主要先记录排序思想，并通过 `Arrays.sort()` 使用 Java 已经提供好的排序工具。
+
+### 17. 工具类的设计思想
+
+`Api/main.java` 中还记录了工具类的常见设计方式：
+
+```text
+构造方法使用 private 修饰
+成员方法使用 public static 修饰
+```
+
+原因是：工具类通常不需要创建对象，只是把一组通用方法集中放在一个类中，通过类名直接调用。
+
+类似当前学习到的：
+
+```java
+Math.abs(-88);
+Arrays.sort(arr);
+System.currentTimeMillis();
+```
+
+都是通过类名调用静态方法。
+
+### 18. 基本类型包装类：`Integer`
+
+本次新增 `基本类型包装类/Minmax.java`，练习 `Integer` 包装类中的常量：
+
+```java
+System.out.println(Integer.MAX_VALUE);
+System.out.println(Integer.MIN_VALUE);
+```
+
+`Integer.MAX_VALUE` 表示 `int` 类型能表示的最大值：
+
+```text
+2147483647
+```
+
+`Integer.MIN_VALUE` 表示 `int` 类型能表示的最小值：
+
+```text
+-2147483648
+```
+
+这两个值说明 `int` 的取值范围是：
+
+```text
+-2147483648 到 2147483647
+```
+
+### 19. 本次新增代码运行结果
+
+使用 JDK 8 的 `javac` 编译 `day9/src/main/java` 下全部 Java 源码通过，并运行了本次新增的几个测试类。
+
+`Arrays.Brray`：
+
+```text
+[2, 21, 32, 56, 62, 848]
+```
+
+`Object.ObjectTest`：
+
+```text
+Student{name='并', age=48}
+```
+
+`基本类型包装类.Minmax`：
+
+```text
+2147483647
+-2147483648
+```
+
+`Api.SystemTest` 会输出 `0` 到 `9999`，内容较多，本次只记录关键输出形态和最后的耗时。时间戳和耗时每次运行都可能不同。
+
+### 20. day9 当前学习进度更新
+
+```text
+[已完成] System.exit() 终止 JVM
+[已完成] System.currentTimeMillis() 获取当前时间毫秒值
+[已完成] 使用 currentTimeMillis 统计代码运行耗时
+[已完成] 了解 Object 是所有类的根类
+[已完成] 重写 toString() 让对象打印更清楚
+[已完成] 初步重写 equals() 比较对象内容
+[已完成] 使用 Arrays.sort() 对数组排序
+[已完成] 使用 Arrays.toString() 打印数组内容
+[已完成] 了解冒泡排序基本思想
+[已完成] 了解工具类的设计思想
+[已完成] 使用 Integer.MAX_VALUE 和 Integer.MIN_VALUE 查看 int 范围
+[待巩固] equals() 和 == 的区别
+[待巩固] 手写冒泡排序代码
+[待学习] 基本类型包装类的装箱、拆箱和字符串转换
+```
