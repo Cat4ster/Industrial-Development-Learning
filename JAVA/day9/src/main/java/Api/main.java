@@ -23,6 +23,12 @@ package Api;
 * 工具类的设计思想：
 * 构造方法用private修饰，成员用public static修饰
 *
+* Integer类的概述和使用
+* Integer：包装一个对象中的原始类型int的值
+* valueof(int i)
+* valueof(String s)
+*
+*
 *
 *
 *
